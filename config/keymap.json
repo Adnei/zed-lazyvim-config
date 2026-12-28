@@ -1,0 +1,329 @@
+// Zed keymap that mirrors this user's Neovim (LazyVim) setup.
+//
+// Source of truth: ~/.config/nvim is stock LazyVim (no custom keymaps) with extras:
+// neo-tree, telescope, dial, test.core, lang.{clangd,docker,json,markdown,python,sql,toml,yaml}.
+// So every binding below reproduces a LazyVim default (leader = <space>).
+//
+// Zed's built-in vim mode already covers: gd gD gy gI K gcc/gc ]d [d ctrl-w <hjkl/s/v/q>,
+// text objects, surround (ys/cs/ds), ctrl-a/ctrl-x, marks, macros, registers, :commands.
+//
+// See default bindings: command palette -> "zed: open default keymap".
+[
+  // ---------------------------------------------------------------------------
+  // GLOBAL leader bindings: work in normal/visual mode, when a panel
+  // (project panel, git panel, outline...) is focused, AND in a terminal that
+  // is in "normal" (vi) mode, entered with ctrl-\ ctrl-n (see TERMINAL below).
+  // ---------------------------------------------------------------------------
+  {
+    "context": "VimControl && !menu || !Editor && !Terminal || Terminal && vi_mode",
+    "bindings": {
+      // --- Find / files (telescope) ---
+      "space space": "file_finder::Toggle", // Find Files (Root Dir)
+      "space f f": "file_finder::Toggle", // Find Files (Root Dir)
+      "space f F": "file_finder::Toggle", // Find Files (cwd)
+      "space f g": "file_finder::Toggle", // Find Files (git-files)
+      "space f r": "file_finder::Toggle", // Recent (finder lists recent files first)
+      "space f R": "file_finder::Toggle", // Recent (cwd)
+      "space f b": "tab_switcher::Toggle", // Buffers
+      "space ,": "tab_switcher::Toggle", // Switch Buffer
+      "space f B": "tab_switcher::ToggleAll", // Buffers (all)
+      "space f n": "workspace::NewFile", // New File
+      "space f c": "zed::OpenSettingsFile", // Find Config File
+      "space f t": "terminal_panel::ToggleFocus", // Terminal (Root Dir)
+      "space f T": "terminal_panel::ToggleFocus", // Terminal (cwd)
+      "ctrl-/": "terminal_panel::Toggle", // Toggle terminal
+      "ctrl-_": "terminal_panel::Toggle",
+
+      // --- Explorer (neo-tree) ---
+      "space e": "project_panel::ToggleFocus", // Explorer (Root Dir)
+      "space shift-e": "project_panel::ToggleFocus", // Explorer (cwd)
+      "space f e": "project_panel::ToggleFocus",
+      "space f shift-e": "project_panel::ToggleFocus",
+      "space g e": "git_panel::ToggleFocus", // Git Explorer
+      "space b e": "tab_switcher::Toggle", // Buffer Explorer
+
+      // --- Search (telescope / grug-far) ---
+      "space /": "pane::DeploySearch", // Grep (Root Dir)
+      "space s g": "pane::DeploySearch", // Grep (Root Dir)
+      "space s shift-g": "pane::DeploySearch", // Grep (cwd)
+      "space s w": "pane::DeploySearch", // Word under cursor (search is seeded from cursor)
+      "space s shift-w": "pane::DeploySearch",
+      "space s r": ["pane::DeploySearch", { "replace_enabled": true }], // Search and Replace (grug-far)
+      "space :": "command_palette::Toggle", // Command History
+      "space s c": "command_palette::Toggle", // Command History
+      "space s shift-c": "command_palette::Toggle", // Commands
+      "space s k": "zed::OpenKeymap", // Key Maps
+      "space s shift-s": "project_symbols::Toggle", // Goto Symbol (Workspace)
+      "space s d": "diagnostics::Deploy", // Diagnostics
+      "space s shift-d": "diagnostics::Deploy", // Buffer Diagnostics
+      "space x x": "diagnostics::Deploy", // Diagnostics (Trouble)
+      "space x shift-x": "diagnostics::Deploy", // Buffer Diagnostics (Trouble)
+      "space u shift-c": "theme_selector::Toggle", // Colorscheme with Preview
+
+      // --- Git ---
+      "space g g": ["task::Spawn", { "task_name": "lazygit", "reveal_target": "center" }], // Lazygit (Root Dir)
+      "space g shift-g": ["task::Spawn", { "task_name": "lazygit", "reveal_target": "center" }], // Lazygit (cwd)
+      "space g l": ["task::Spawn", { "task_name": "lazygit log", "reveal_target": "center" }], // Git Log
+      "space g shift-l": ["task::Spawn", { "task_name": "lazygit log", "reveal_target": "center" }],
+      "space g c": ["task::Spawn", { "task_name": "lazygit log", "reveal_target": "center" }], // Commits
+      "space g shift-s": ["task::Spawn", { "task_name": "lazygit stash", "reveal_target": "center" }], // Git Stash
+      "space g s": "git_panel::ToggleFocus", // Git Status
+
+      // --- Windows ---
+      "ctrl-h": "workspace::ActivatePaneLeft", // Go to Left Window
+      "ctrl-j": "workspace::ActivatePaneDown", // Go to Lower Window
+      "ctrl-k": "workspace::ActivatePaneUp", // Go to Upper Window
+      "ctrl-l": "workspace::ActivatePaneRight", // Go to Right Window
+      "space -": "pane::SplitDown", // Split Window Below
+      "space |": "pane::SplitRight", // Split Window Right
+      // <leader>w is a proxy for <C-w> in LazyVim
+      "space w s": "pane::SplitDown",
+      "space w v": "pane::SplitRight",
+      "space w h": "workspace::ActivatePaneLeft",
+      "space w j": "workspace::ActivatePaneDown",
+      "space w k": "workspace::ActivatePaneUp",
+      "space w l": "workspace::ActivatePaneRight",
+      "space w w": "workspace::ActivateNextPane",
+      "space w d": "pane::CloseAllItems", // Delete Window
+      "space w q": "pane::CloseAllItems",
+      "space w c": "pane::CloseAllItems",
+      "space w o": "workspace::CloseInactiveTabsAndPanes", // Only this window
+      "space w m": "workspace::ToggleZoom", // Toggle Zoom (Maximize)
+      "space u shift-z": "workspace::ToggleZoom", // Toggle Zoom
+      "space u z": "workspace::ToggleCenteredLayout", // Zen Mode
+      "space u p": "settings_profile_selector::Toggle", // UI profile: Disabled = minimal, IDE = full chrome
+
+      // --- Buffers (bufferline) ---
+      "space b b": "pane::AlternateFile", // Switch to Other Buffer
+      "space `": "pane::AlternateFile", // Switch to Other Buffer
+      "space b d": "pane::CloseActiveItem", // Delete Buffer
+      "space b shift-d": "pane::CloseActiveItem", // Delete Buffer and Window
+      "space b o": ["pane::CloseOtherItems", { "close_pinned": false }], // Delete Other Buffers
+      "space b i": "pane::CloseCleanItems", // Delete Invisible (here: unmodified) Buffers
+      "space b r": "pane::CloseItemsToTheRight", // Delete Buffers to the Right
+      "space b l": "pane::CloseItemsToTheLeft", // Delete Buffers to the Left
+      "space b p": "pane::TogglePinTab", // Toggle Pin
+      "space b shift-p": ["pane::CloseAllItems", { "close_pinned": false }], // Delete Non-Pinned Buffers
+      "space b j": "tab_switcher::Toggle", // Pick Buffer
+
+      // --- Misc ---
+      "space q q": "zed::Quit", // Quit All
+      "space l": "zed::Extensions", // Lazy (plugin manager)
+      "space c m": "zed::Extensions" // Mason
+    }
+  },
+
+  // ---------------------------------------------------------------------------
+  // EDITOR bindings (normal / visual / operator-pending modes)
+  // ---------------------------------------------------------------------------
+  {
+    "context": "VimControl && !menu",
+    "bindings": {
+      // <space> is the leader, so it must NOT be bound by itself (Zed's default
+      // is vim::WrappingRight). Zed only times out a pending key sequence (fixed
+      // 1s, not configurable) when its prefix is also a complete binding; with
+      // "space" unbound, the which-key popup stays open until you press the next
+      // key or Escape.
+      "space": null,
+
+      // --- LSP (LazyVim lsp keymaps) ---
+      // "gr" = References. Zed ships nvim-0.11 style "grr/grn/gri/grt/gra";
+      // unbind them so "gr" fires instantly like in LazyVim.
+      "g r r": null,
+      "g r n": null,
+      "g r i": null,
+      "g r t": null,
+      "g r a": null,
+      "g r": "editor::FindAllReferences", // References
+      "g d": "editor::GoToDefinition", // Goto Definition
+      "g shift-d": "editor::GoToDeclaration", // Goto Declaration
+      "g shift-i": "editor::GoToImplementation", // Goto Implementation
+      "g y": "editor::GoToTypeDefinition", // Goto T[y]pe Definition
+      "shift-k": "editor::Hover", // Hover
+      "g shift-k": "editor::ShowSignatureHelp", // Signature Help
+      "space c a": "editor::ToggleCodeActions", // Code Action
+      "space c shift-a": "editor::ToggleCodeActions", // Source Action
+      "space c r": "editor::Rename", // Rename
+      "space c f": "editor::Format", // Format
+      "space c d": "editor::Hover", // Line Diagnostics
+      "space c o": "editor::OrganizeImports", // Organize Imports
+      "space c l": "dev::OpenLanguageServerLogs", // Lsp Info
+      "space c h": "editor::SwitchSourceHeader", // Switch Source/Header (C/C++)
+      "space c v": "toolchain::Select", // Select VirtualEnv (Python)
+      "space c s": "outline_panel::ToggleFocus", // Symbols (Trouble)
+      "space c shift-s": "editor::FindAllReferences", // LSP references/definitions (Trouble)
+      "space c p": "markdown::OpenPreviewToTheSide", // Markdown Preview
+      "space s s": "outline::Toggle", // Goto Symbol
+      "space s b": "buffer_search::Deploy", // Buffer Lines
+      // Registers: the vim register key itself is native in Zed (`"` + name,
+      // e.g. "ayy / "ap / "+p / "_d; ctrl-r + name in insert mode). This opens
+      // the list of register contents (same as :reg); view only.
+      "space s \"": "vim::ToggleRegistersView", // Registers
+      "space s m": "vim::ToggleMarksView", // Jump to Mark (same as :marks)
+
+      // Diagnostics navigation
+      "] d": "editor::GoToDiagnostic",
+      "[ d": "editor::GoToPreviousDiagnostic",
+      "] e": ["editor::GoToDiagnostic", { "severity": { "min": "error", "max": "error" } }], // Next Error
+      "[ e": ["editor::GoToPreviousDiagnostic", { "severity": { "min": "error", "max": "error" } }],
+      "] w": ["editor::GoToDiagnostic", { "severity": { "min": "warning", "max": "warning" } }], // Next Warning
+      "[ w": ["editor::GoToPreviousDiagnostic", { "severity": { "min": "warning", "max": "warning" } }],
+      // Next/prev reference of word under cursor (Snacks.words)
+      "] ]": "editor::GoToNextDocumentHighlight",
+      "[ [": "editor::GoToPreviousDocumentHighlight",
+      "alt-n": "editor::GoToNextDocumentHighlight",
+      "alt-p": "editor::GoToPreviousDocumentHighlight",
+
+      // --- Git hunks (gitsigns) ---
+      "] h": "editor::GoToHunk", // Next Hunk
+      "[ h": "editor::GoToPreviousHunk", // Prev Hunk
+      "space g h s": "git::ToggleStaged", // Stage Hunk
+      "space g h u": "git::ToggleStaged", // Undo Stage Hunk
+      "space g h r": "git::Restore", // Reset Hunk
+      "space g h shift-r": "git::RestoreFile", // Reset Buffer
+      "space g h p": "editor::ToggleSelectedDiffHunks", // Preview Hunk Inline
+      "space g h b": "editor::BlameHover", // Blame Line
+      "space g h shift-b": "git::Blame", // Blame Buffer
+      "space g h d": "git::Diff", // Diff This
+      "space g h shift-d": "git::Diff", // Diff This ~
+      "space g b": "editor::BlameHover", // Git Blame Line
+      "space g f": "git::FileHistory", // Git Current File History
+      "space g shift-b": "editor::OpenPermalinkToLine", // Git Browse (open)
+      "space g shift-y": "editor::CopyPermalinkToLine", // Git Browse (copy)
+
+      // --- UI toggles ---
+      "space u w": "editor::ToggleSoftWrap", // Toggle Wrap
+      "space u l": "editor::ToggleLineNumbers", // Toggle Line Numbers
+      "space u shift-l": "editor::ToggleRelativeLineNumbers", // Toggle Relative Number
+      "space u h": "editor::ToggleInlayHints", // Toggle Inlay Hints
+      "space u d": "editor::ToggleDiagnostics", // Toggle Diagnostics
+      "space u g": "editor::ToggleIndentGuides", // Toggle Indent Guides
+      "space u m": "markdown::OpenPreview", // Toggle Markdown render
+
+      // --- Tests (neotest) -> Zed tasks / runnables ---
+      "space t r": "editor::SpawnNearestTask", // Run Nearest
+      "space t t": "task::Spawn", // Run File
+      "space t shift-t": "task::Spawn", // Run All Test Files
+      "space t l": "task::Rerun", // Run Last
+
+      // --- Resize windows ---
+      "ctrl-up": "vim::ResizePaneUp",
+      "ctrl-down": "vim::ResizePaneDown",
+      "ctrl-left": "vim::ResizePaneLeft",
+      "ctrl-right": "vim::ResizePaneRight",
+
+      // --- Save ---
+      "ctrl-s": "workspace::Save"
+    }
+  },
+
+  // Normal mode only
+  {
+    "context": "vim_mode == normal && !menu",
+    "bindings": {
+      // Buffers (bufferline)
+      "shift-h": "pane::ActivatePreviousItem", // Prev Buffer
+      "shift-l": "pane::ActivateNextItem", // Next Buffer
+      "[ b": "pane::ActivatePreviousItem",
+      "] b": "pane::ActivateNextItem",
+      "[ shift-b": "pane::SwapItemLeft", // Move buffer prev
+      "] shift-b": "pane::SwapItemRight", // Move buffer next
+
+      // Move lines
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
+
+      // flash.nvim -> closest built-in equivalent is vim-sneak (2-char jump)
+      "s": "vim::PushSneak",
+      "shift-s": "vim::PushSneakBackward"
+    }
+  },
+
+  // Visual mode
+  {
+    "context": "vim_mode == visual && !menu",
+    "bindings": {
+      // Better indenting: keep the selection after < / >
+      ">": "editor::Indent",
+      "<": "editor::Outdent",
+      // Move selected lines
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
+      // flash
+      "s": "vim::PushSneak",
+      "shift-s": "vim::PushSneakBackward"
+    }
+  },
+
+  // Insert mode
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {
+      "alt-j": "editor::MoveLineDown",
+      "alt-k": "editor::MoveLineUp",
+      "ctrl-k": "editor::ShowSignatureHelp", // Signature Help
+      // <C-s>: save and go back to normal mode
+      "ctrl-s": ["action::Sequence", ["workspace::Save", "vim::NormalBefore"]]
+    }
+  },
+
+  // ---------------------------------------------------------------------------
+  // PROJECT PANEL behaving like neo-tree (LazyVim config)
+  // ---------------------------------------------------------------------------
+  {
+    "context": "ProjectPanel && not_editing",
+    "bindings": {
+      "space": null, // neo-tree: <space> = none, so leader keys work here
+      "space e": "workspace::ToggleLeftDock", // close the explorer
+      "space shift-e": "workspace::ToggleLeftDock",
+      "space f e": "workspace::ToggleLeftDock",
+      "q": "workspace::ToggleLeftDock", // close
+      "l": "project_panel::OpenPermanent", // open file / toggle dir
+      "enter": "project_panel::OpenPermanent",
+      "h": "project_panel::CollapseSelectedEntry", // close node
+      "backspace": "project_panel::SelectParent", // navigate up
+      "shift-p": "project_panel::Open", // preview
+      "s": "project_panel::OpenSplitVertical", // open in vertical split
+      "shift-s": "project_panel::OpenSplitHorizontal", // open in horizontal split
+      "t": "project_panel::OpenPermanent", // open in tab
+      "a": "project_panel::NewFile", // add
+      "shift-a": "project_panel::NewDirectory", // add directory
+      "d": ["project_panel::Trash", { "skip_prompt": false }], // delete (to trash, with prompt)
+      "r": "project_panel::Rename", // rename
+      "y": "project_panel::Copy", // copy to clipboard
+      "c": "project_panel::Copy", // copy
+      "x": "project_panel::Cut", // cut to clipboard
+      "m": "project_panel::Cut", // move
+      "p": "project_panel::Paste", // paste from clipboard
+      "shift-y": "project_panel::CopyPath", // copy path
+      "shift-o": "workspace::OpenWithSystem", // open with system application
+      "shift-h": "project_panel::ToggleHideHidden" // toggle hidden files
+    }
+  },
+
+  // ---------------------------------------------------------------------------
+  // TERMINAL
+  // ---------------------------------------------------------------------------
+  {
+    "context": "Terminal",
+    "bindings": {
+      "ctrl-/": "terminal_panel::Toggle", // hide terminal
+      "ctrl-_": "terminal_panel::Toggle",
+      "ctrl-k": "workspace::ActivatePaneUp", // back to the editor above
+      // Leave "terminal mode" like Neovim's <C-\><C-n>: keys stop going to the
+      // shell, hjkl/w/b/v/y move/select/yank in the scrollback, and the
+      // <space> leader works (e.g. <space>bd closes this terminal tab).
+      // Zed's own default for the same toggle is ctrl-shift-space.
+      "ctrl-\\ ctrl-n": "terminal::ToggleViMode"
+    }
+  },
+  {
+    // Terminal in normal (vi) mode: get back to typing in the shell.
+    // "i" is handled natively by the terminal; "a" and ctrl-\ ctrl-n added here.
+    "context": "Terminal && vi_mode",
+    "bindings": {
+      "a": "terminal::ToggleViMode",
+      "ctrl-\\ ctrl-n": "terminal::ToggleViMode"
+    }
+  }
+]
